@@ -4,7 +4,7 @@ A password-protected lead page for [Superior Awning](https://superiorawning.com/
 
 A new owner sets up a house in the first months, and a new pool, deck or addition changes where people sit and where the sun comes in. Home sales, building permits, sign-offs, liquor license filings and new business registrations are public, so each one becomes a lead with a date, an address, a grade, the services that fit and a drafted letter.
 
-**Live site:** https://hamzaaslamcoalition.github.io/superior-awning-new-homeowner-leads/ (password required)
+**Live site:** https://coalitiontech.github.io/superior-awning-new-homeowner-leads/ (password required)
 
 **Refreshed twice a day.** A scheduled GitHub Actions job collects new records twice a day, at 6:17 am and 6:17 pm Pacific (7:17 in summer, because the schedule runs on UTC and does not change for daylight saving), and republishes the page. Counts, the grade spread and the state of each source are on the Sources and Scoring tabs. The first real pull, dated Dec 16, 2026, found 3,764 leads from 13 public sources: 461 grade A, 1,521 B, 1,587 C and 195 D. Another 11,009 records were read and left out, each for a stated reason (apartment work, condos, fire rebuilds, roof-only permits on homes with no recent sale, and so on).
 
