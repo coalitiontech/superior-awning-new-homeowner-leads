@@ -1,0 +1,20 @@
+{
+  "name": "superior-awning-new-homeowner-leads",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lead page for Superior Awning: homes that changed hands, homes with outdoor projects, and new restaurants and shops in Los Angeles and Orange counties, scored and matched to the company's services.",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "collect": "node scripts/collect.mjs",
+    "rescore": "node scripts/collect.mjs --rescore",
+    "report": "node scripts/report.mjs",
+    "preview": "node scripts/build.mjs --preview",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "state": "node scripts/state.mjs",
+    "leaks": "node scripts/leak-check.mjs"
+  }
+}

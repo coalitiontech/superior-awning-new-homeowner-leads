@@ -1,0 +1,473 @@
+[
+  {
+    "id": "residential-awnings",
+    "title": "Residential Awnings",
+    "url": "https://superiorawning.com/residential-awnings/",
+    "audience": "residential",
+    "tags": [
+      "awning",
+      "canvas",
+      "aluminum",
+      "spear",
+      "retractable",
+      "window-door"
+    ],
+    "summary": "Hub page for home awnings: canvas, aluminum, spear and retractable styles, all built to order. It says window and door awnings cut UV damage and solar heat through glass."
+  },
+  {
+    "id": "canvas-window-or-door-awnings",
+    "title": "Canvas Window or Door Awnings",
+    "url": "https://superiorawning.com/canvas-window-or-door-awnings/",
+    "audience": "both",
+    "tags": [
+      "awning",
+      "canvas",
+      "window-door",
+      "acrylic",
+      "sunbrella",
+      "aluminum-frame"
+    ],
+    "summary": "Made-to-order canvas awnings for windows, doors and French doors, with aluminum frames and marine-grade acrylic fabric. The page cites fabric warranties of 5 to 10 years and a limited lifetime warranty on frames."
+  },
+  {
+    "id": "aluminum-awnings",
+    "title": "Aluminum Awnings",
+    "url": "https://superiorawning.com/aluminum-awnings/",
+    "audience": "both",
+    "tags": [
+      "awning",
+      "aluminum",
+      "window-door",
+      "louvered",
+      "fixed",
+      "powder-coat"
+    ],
+    "summary": "Fixed (solid) and louvered aluminum awnings for windows, doors and patio doors, powder coated and low maintenance."
+  },
+  {
+    "id": "spear-awnings",
+    "title": "Spear or Scroll Awnings",
+    "url": "https://superiorawning.com/spear-awnings/",
+    "audience": "both",
+    "tags": [
+      "awning",
+      "canvas",
+      "sunbrella",
+      "spear",
+      "scroll",
+      "ironwork",
+      "storefront"
+    ],
+    "summary": "Fabric awnings with iron or aluminum side arms in spear tip, ball tip or scroll styles, for homes, storefronts and restaurants."
+  },
+  {
+    "id": "retractable-awnings",
+    "title": "Retractable Awnings",
+    "url": "https://superiorawning.com/retractable-awnings/",
+    "audience": "both",
+    "tags": [
+      "awning",
+      "retractable",
+      "motorized",
+      "manual",
+      "sunbrella",
+      "somfy",
+      "sensors",
+      "patio"
+    ],
+    "summary": "Lateral arm retractable awnings with Sunbrella fabric, manual crank or Somfy motor, optional wind and sun sensors, LED lighting and drop screens. Sizes go up to 50 ft wide and 16 ft projection."
+  },
+  {
+    "id": "hanger-rod-standing-seam-awning",
+    "title": "Hanger Rod and Standing Seam Awnings",
+    "url": "https://superiorawning.com/hanger-rod-standing-seam-awning/",
+    "audience": "both",
+    "tags": [
+      "awning",
+      "metal",
+      "standing-seam",
+      "hanger-rod",
+      "aluminum",
+      "galvanized-steel",
+      "powder-coat"
+    ],
+    "summary": "Metal awnings with aluminum frame shells and interlocking galvanized steel or aluminum panels, for entries, windows, storefronts and walkways."
+  },
+  {
+    "id": "patio-covers",
+    "title": "Patio Covers",
+    "url": "https://superiorawning.com/patio-covers/",
+    "audience": "residential",
+    "tags": [
+      "patio-cover",
+      "canvas",
+      "aluminum",
+      "alumawood",
+      "pergola",
+      "glass",
+      "hub"
+    ],
+    "summary": "Overview of patio cover types: solid, glass, Alumawood and pergola styles, with links to every patio cover product page. The copy speaks to homeowners in Los Angeles and Orange County."
+  },
+  {
+    "id": "canvas-patio-covers",
+    "title": "Canvas Patio Covers",
+    "url": "https://superiorawning.com/canvas-patio-covers/",
+    "audience": "both",
+    "tags": [
+      "patio-cover",
+      "canvas",
+      "sunbrella",
+      "stationary",
+      "retractable"
+    ],
+    "summary": "Stationary or retractable canvas patio covers in Sunbrella fabric, engineered to building code."
+  },
+  {
+    "id": "aluminum-patio-covers",
+    "title": "Aluminum Patio Covers",
+    "url": "https://superiorawning.com/aluminum-patio-covers/",
+    "audience": "residential",
+    "tags": [
+      "patio-cover",
+      "aluminum",
+      "alumawood",
+      "equinox",
+      "lattice",
+      "louvered",
+      "warranty"
+    ],
+    "summary": "Standard, lattice and louvered aluminum patio covers with built-in drainage. The standard line carries a 20-year limited warranty, with Alumawood and Equinox as upgrades. The page does not name an audience; it sits in the residential menu group."
+  },
+  {
+    "id": "alumawood-patio-covers",
+    "title": "Alumawood Patio Covers",
+    "url": "https://superiorawning.com/alumawood-patio-covers/",
+    "audience": "both",
+    "tags": [
+      "patio-cover",
+      "alumawood",
+      "aluminum",
+      "lattice",
+      "solid-roof",
+      "carport"
+    ],
+    "summary": "Wood-grain embossed aluminum covers in the Laguna lattice roof (40 to 60 percent less sun) and Newport solid roof, or a combination. The page says they suit residential and commercial use."
+  },
+  {
+    "id": "louvered-patio-cover",
+    "title": "Adjustable Louver Patio Covers",
+    "url": "https://superiorawning.com/louvered-patio-cover/",
+    "audience": "both",
+    "tags": [
+      "patio-cover",
+      "louvered",
+      "adjustable",
+      "equinox",
+      "solara",
+      "aluminum"
+    ],
+    "summary": "Louvered roofs that open or close for sun, filtered shade or rain cover, using the Equinox or Solara systems. Written for home or business."
+  },
+  {
+    "id": "slide-wire-patio-covers",
+    "title": "Slide Wire Patio Covers",
+    "url": "https://superiorawning.com/slide-wire-patio-covers/",
+    "audience": "residential",
+    "tags": [
+      "patio-cover",
+      "slide-wire",
+      "canvas",
+      "sunbrella",
+      "galvanized-steel",
+      "cable"
+    ],
+    "summary": "Canvas panels strung on cables, with or without a steel frame, in Sunbrella fabric. The page speaks to architects, landscape designers and remodelers. It sits in the residential menu group."
+  },
+  {
+    "id": "modern-pergola-patio-covers",
+    "title": "Modern Pergola Patio Covers",
+    "url": "https://superiorawning.com/modern-pergola-patio-covers/",
+    "audience": "residential",
+    "tags": [
+      "patio-cover",
+      "pergola",
+      "modern",
+      "metal-lattice",
+      "standing-seam",
+      "soltis"
+    ],
+    "summary": "Contemporary pergola-style covers with a roof of Serge Ferrari Soltis fabric, powder coated metal lattice or standing seam metal. Aimed at architects, home builders and remodelers."
+  },
+  {
+    "id": "cabanas",
+    "title": "Freestanding Cabanas",
+    "url": "https://superiorawning.com/cabanas/",
+    "audience": "both",
+    "tags": [
+      "cabana",
+      "canvas",
+      "sunbrella",
+      "pool",
+      "freestanding"
+    ],
+    "summary": "Custom canvas cabanas for pools, dining patios, gyms and gardens, for residences, restaurants and hotels."
+  },
+  {
+    "id": "carports",
+    "title": "Carports",
+    "url": "https://superiorawning.com/carports/",
+    "audience": "both",
+    "tags": [
+      "carport",
+      "canvas",
+      "aluminum",
+      "alumawood",
+      "sail-fabric",
+      "retractable",
+      "enclosed-sides"
+    ],
+    "summary": "Attached or freestanding carports in canvas, sail fabric, aluminum or Alumawood, with optional enclosed sides or retractable covers. For homes, businesses and industrial sites."
+  },
+  {
+    "id": "shade-sails-tension-structures",
+    "title": "Shade Sails",
+    "url": "https://superiorawning.com/shade-sails-tension-structures/",
+    "audience": "both",
+    "tags": [
+      "shade-sail",
+      "sail-fabric",
+      "solamesh",
+      "patio",
+      "playground"
+    ],
+    "summary": "Single or multiple sail arrangements in UV-protected, fire-rated sailcloth with shade factor up to 90 percent, for patios, playgrounds, schools, parks and commercial spaces."
+  },
+  {
+    "id": "patio-shade-tarps-patio-rooftops",
+    "title": "Patio Roofs and Roof Tarps",
+    "url": "https://superiorawning.com/patio-shade-tarps-patio-rooftops/",
+    "audience": "residential",
+    "tags": [
+      "patio-cover",
+      "tarp",
+      "retrofit",
+      "skylight",
+      "lattice"
+    ],
+    "summary": "Shade added to an existing wood lattice or open-frame patio cover, skylight or courtyard instead of replacing it."
+  },
+  {
+    "id": "mobile-home-awnings",
+    "title": "Mobile Home Shade Covers",
+    "url": "https://superiorawning.com/mobile-home-awnings/",
+    "audience": "residential",
+    "tags": [
+      "mobile-home",
+      "aluminum",
+      "awning",
+      "patio-cover",
+      "carport"
+    ],
+    "summary": "Aluminum awnings, carports and patio covers for mobile homes, with built-in drainage. Canvas versions are also offered."
+  },
+  {
+    "id": "outdoor-curtains-shades-drapes",
+    "title": "Outdoor Curtains, Drapes and Roller Shades",
+    "url": "https://superiorawning.com/outdoor-curtains-shades-drapes/",
+    "audience": "both",
+    "tags": [
+      "curtains",
+      "roller-shades",
+      "motorized",
+      "manual",
+      "sunbrella",
+      "textilene",
+      "awntex",
+      "enclosure"
+    ],
+    "summary": "Roller shades (manual or motorized), traversing curtains, drapes, enclosure panels and clear windbreaks for patios. Written for home or business."
+  },
+  {
+    "id": "fence-covers-fence-screens-gate-covers",
+    "title": "Gate and Fence Covers",
+    "url": "https://superiorawning.com/fence-covers-fence-screens-gate-covers/",
+    "audience": "both",
+    "tags": [
+      "fence-cover",
+      "gate-cover",
+      "sunbrella",
+      "textilene",
+      "vinyl",
+      "privacy"
+    ],
+    "summary": "Solid or screened covers for iron, wood and chain link fences and gates, in Sunbrella, Textilene screen fabric or industrial vinyl. For homes, businesses and industrial sites."
+  },
+  {
+    "id": "flat-tarps",
+    "title": "Flat Tarps",
+    "url": "https://superiorawning.com/flat-tarps/",
+    "audience": "both",
+    "tags": [
+      "tarp",
+      "retrofit",
+      "skylight",
+      "canvas",
+      "screen-fabric",
+      "retractable"
+    ],
+    "summary": "Attached canvas or screen-fabric tarps and retractable skylight shades for existing structures."
+  },
+  {
+    "id": "shades-covers-tarps-and-replacements",
+    "title": "Shades, Covers, Tarps and Replacements",
+    "url": "https://superiorawning.com/shades-covers-tarps-and-replacements/",
+    "audience": "both",
+    "tags": [
+      "hub",
+      "curtains",
+      "fence-cover",
+      "tarp",
+      "replacement"
+    ],
+    "summary": "Hub page linking outdoor curtains and roller shades, gate and fence covers, flat tarps and awning fabric replacement."
+  },
+  {
+    "id": "awning-fabric-replacement",
+    "title": "Awning Fabric Replacement",
+    "url": "https://superiorawning.com/awning-fabric-replacement/",
+    "audience": "both",
+    "tags": [
+      "replacement",
+      "recover",
+      "sunbrella",
+      "textilene",
+      "awntex",
+      "existing-awning"
+    ],
+    "summary": "Recovers an existing awning frame with new fabric, including restyling after a paint job. The page asks owners to request an estimate to recover before buying new."
+  },
+  {
+    "id": "commercial-awnings",
+    "title": "Commercial Awnings",
+    "url": "https://superiorawning.com/commercial-awnings/",
+    "audience": "commercial",
+    "tags": [
+      "awning",
+      "commercial",
+      "storefront",
+      "industrial",
+      "restaurant",
+      "school",
+      "hub"
+    ],
+    "summary": "Hub page for commercial work: storefront, industrial, restaurant, school and playground, and other commercial shade."
+  },
+  {
+    "id": "storefront-awnings",
+    "title": "Storefront Awnings",
+    "url": "https://superiorawning.com/storefront-awnings/",
+    "audience": "commercial",
+    "tags": [
+      "storefront",
+      "awning",
+      "signage",
+      "sunbrella",
+      "logo"
+    ],
+    "summary": "Storefront awnings and entrance canopies for retail, restaurants, hotels and offices, with optional logos, lettering and back-lit graphics."
+  },
+  {
+    "id": "entrance-canopies",
+    "title": "Entrance Canopies",
+    "url": "https://superiorawning.com/entrance-canopies/",
+    "audience": "commercial",
+    "tags": [
+      "entrance-canopy",
+      "storefront",
+      "signage",
+      "awning"
+    ],
+    "summary": "Entrance canopies for stores, restaurants, hotels and offices. The page text repeats the storefront awning copy."
+  },
+  {
+    "id": "restaurant-awnings",
+    "title": "Restaurant Awnings and Covers",
+    "url": "https://superiorawning.com/restaurant-awnings/",
+    "audience": "commercial",
+    "tags": [
+      "restaurant",
+      "awning",
+      "patio-cover",
+      "cabana",
+      "enclosure",
+      "motorized",
+      "retractable",
+      "signage"
+    ],
+    "summary": "Entrance awnings, dining patio covers, drop shades, fabric enclosures and cabanas for restaurants, with logos, retractable options and motorization."
+  },
+  {
+    "id": "industrial-awnings",
+    "title": "Industrial Awnings and Covers",
+    "url": "https://superiorawning.com/industrial-awnings/",
+    "audience": "commercial",
+    "tags": [
+      "industrial",
+      "aluminum",
+      "canopy",
+      "loading-dock",
+      "sunbrella",
+      "textilene",
+      "awntex"
+    ],
+    "summary": "Industrial-gauge aluminum awnings and covers for work areas, inventory, loading docks and break areas."
+  },
+  {
+    "id": "school-and-playground-shade-covers",
+    "title": "School and Playground Shade Covers",
+    "url": "https://superiorawning.com/school-and-playground-shade-covers/",
+    "audience": "commercial",
+    "tags": [
+      "school",
+      "playground",
+      "institutional",
+      "shade-sail",
+      "canopy",
+      "textilene",
+      "awntex"
+    ],
+    "summary": "Code-compliant shade structures for schools, parks and institutions: playground canopies, lunchroom shade, bleacher shade, portable classroom awnings and walkway canopies."
+  },
+  {
+    "id": "all-commercial-shade",
+    "title": "All Commercial Shade (office parks, hotels, apartment buildings)",
+    "url": "https://superiorawning.com/all_commercial_shade/",
+    "audience": "commercial",
+    "tags": [
+      "commercial",
+      "office-park",
+      "hotel",
+      "apartment",
+      "multi-unit",
+      "carport",
+      "shade-sail",
+      "ladbs"
+    ],
+    "summary": "Shade for large commercial properties: multi-unit awnings for windows or balconies, large-span common area shade and parking shade. The page cites LADBS certification."
+  },
+  {
+    "id": "tension-canopies",
+    "title": "Tension Canopies",
+    "url": "https://superiorawning.com/tension-canopies/",
+    "audience": "commercial",
+    "tags": [
+      "tension-canopy",
+      "fabric-membrane",
+      "cable",
+      "institutional",
+      "public"
+    ],
+    "summary": "Permanent lightweight fabric membrane canopies on cables with minimal framing, for commercial, institutional and public assembly uses."
+  }
+]

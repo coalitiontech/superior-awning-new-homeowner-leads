@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#B31F17">
+<title>Lead Desk</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Droid Sans is the site's only face. Noto Sans, its successor, loads only if Droid Sans does not. -->
+<link href="https://fonts.googleapis.com/css?family=Droid+Sans:400,700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css?family=Noto+Sans:400,700&amp;display=swap" rel="stylesheet">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<!-- Layout: board-pipeline, by lead group. Figures stacked on the left, filters replace them when open,
+     a list view of any one group, the record in a right drawer, the mailing pick in a bar at the foot. -->
+<a class="skip" href="#board">Skip to the leads</a>
+<header class="top">
+  <div class="bar" id="status"></div>
+  <div class="brand">
+    <img src="logo.png" alt="Superior Awning" class="logo" width="265" height="156" onerror="this.remove()">
+    <div class="name">
+      <h1 id="h1">Lead Desk</h1>
+      <p id="sub"></p>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <a href="#leads" data-tab="leads">Leads</a>
+      <a href="#companies" data-tab="companies">Companies<span class="wide">&nbsp;to call</span></a>
+      <a href="#services" data-tab="services">Services</a>
+      <a href="#sources" data-tab="sources">Sources</a>
+      <a href="#scoring" data-tab="scoring">Scoring</a>
+    </nav>
+  </div>
+</header>
+<div class="sample" id="sample" hidden role="note"></div>
+
+<main id="view-leads" class="desk">
+  <aside class="rail">
+    <div class="figs" id="figs" aria-label="Counts"></div>
+    <section class="filters" id="filters" aria-label="Filters" hidden></section>
+  </aside>
+  <div class="work">
+    <div class="tools" id="tools"></div>
+    <div class="active" id="active"></div>
+    <div class="colswitch" id="colswitch" role="group" aria-label="Lead group"></div>
+    <div id="board"></div>
+  </div>
+</main>
+
+<div class="doc" id="view-companies" hidden></div>
+<div class="doc" id="view-services" hidden></div>
+<div class="doc" id="view-sources" hidden></div>
+<div class="doc" id="view-scoring" hidden></div>
+
+<footer class="footer" id="footer"></footer>
+<div class="pickbar" id="pickbar" role="region" aria-label="Mailing list"></div>
+<div class="drawer" id="drawer" role="dialog" aria-labelledby="dtitle" hidden></div>
+<div class="sr" id="say" role="status" aria-live="polite"></div>
+
+<script>window.__DATA__ = /*__DATA__*/null;</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

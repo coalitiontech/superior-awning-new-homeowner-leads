@@ -1,0 +1,106 @@
+# Twice-daily refresh of the lead page.
+# VERIFY_MIN is the fewest leads a page may have and still be published: about a third of a
+# normal scan. The page check and scripts/publish.sh both read it.
+#
+# What each scan does, and what happens when something goes wrong:
+#   1. Run the tests (npm test). If the code is broken, stop: the live page stays as it was.
+#   2. Restore the encrypted history (state/cache.enc). Wrong password: stop, history untouched.
+#   3. Collect. Short API waits are waited out; a long rate limit is skipped until it clears;
+#      a source that is down or limited falls back to its last good pull. Exit codes:
+#        0 fine or handled   4 published, but a person should look   2 nothing to publish
+#   4. Save the history again, whatever happened in step 3, so feed archives, cached lookups
+#      and last good pulls are never lost.
+#   5. Build and check the page (opens with the password, enough cases, no plain text),
+#      then publish. Skipped when step 3 had nothing to publish.
+#   6. Push with scripts/publish.sh, which merges saved history if main moved during the scan.
+#   7. Mark the run failed when a person should look, so GitHub emails the repo owner.
+#
+# Logs and the run summary of a public repo are public: print counts and statuses only.
+# Secrets: SITE_PASSWORD (Settings > Secrets and variables > Actions). No source needs a key.
+# SOCRATA_APP_TOKEN is optional: data.lacity.org answers without it, at a lower limit.
+name: Refresh data
+
+on:
+  schedule:
+    - cron: '17 14 * * *'   # 6:17 am Pacific (7:17 am in summer)
+    - cron: '17 2 * * *'    # 6:17 pm Pacific the evening before (7:17 pm in summer)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+      SOCRATA_APP_TOKEN: ${{ secrets.SOCRATA_APP_TOKEN }}
+      VERIFY_MIN: '1300'
+      CI: 'true'
+    steps:
+      # Check out main as it is now, not the commit the run was queued on: a run that waited
+      # behind another one would otherwise build old code and clash with that run's history.
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Check secrets
+        run: |
+          if [ -z "$SITE_PASSWORD" ]; then echo "::error::Add the SITE_PASSWORD repository secret"; exit 1; fi
+
+      - name: Tests
+        run: npm test
+
+      - name: Restore history
+        run: node scripts/state.mjs unpack
+
+      - name: Collect
+        id: collect
+        run: |
+          set +e
+          node scripts/collect.mjs
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Save history
+        run: |
+          node scripts/state.mjs pack
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state/cache.enc
+          git commit -q -m "Save collector history $(date -u '+%F %H:%M') UTC" || echo "history unchanged"
+
+      - name: Build and check page
+        id: page
+        if: steps.collect.outputs.code == '0' || steps.collect.outputs.code == '4'
+        run: |
+          node scripts/build.mjs
+          if ! node scripts/verify-page.mjs --min "$VERIFY_MIN"; then git checkout -- docs/index.html; exit 1; fi
+          git add docs/index.html
+          git commit -q -m "Refresh data $(date -u '+%F %H:%M') UTC"
+
+      - name: Push
+        if: always() && steps.collect.outcome == 'success'
+        run: bash scripts/publish.sh "${{ steps.page.outcome == 'success' && 'yes' || 'no' }}"
+
+      - name: Report
+        if: always()
+        run: |
+          code="${{ steps.collect.outputs.code }}"
+          if [ "${{ steps.page.outcome }}" = "failure" ]; then echo "::error::The page check failed; the live page was left as it was."; exit 1; fi
+          case "$code" in
+            0) echo "Scan finished; page refreshed." ;;
+            4) echo "::error::Page refreshed, but a source needs attention. See the Source status table above or the Sources tab."; exit 1 ;;
+            2) echo "::error::Nothing to publish this scan; the live page was left as it was."; exit 1 ;;
+            "") echo "::error::The scan stopped before collecting; the live page was left as it was."; exit 1 ;;
+            *) echo "::error::The collector crashed (exit $code); the live page was left as it was."; exit 1 ;;
+          esac

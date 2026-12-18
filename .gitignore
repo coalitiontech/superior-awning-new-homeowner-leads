@@ -1,0 +1,12 @@
+# Plaintext lead data, client inputs and caches never leave this machine.
+data/
+.cache/
+.env
+.DS_Store
+.claude/
+node_modules/
+# Internal notes: they discuss real records and open questions.
+brief.md
+LEAD-MODEL.md
+RESUME.md
+web-contract.md
