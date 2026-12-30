@@ -288,23 +288,26 @@ const abc = {
     for (let d = Date.parse(w.AS_OF); d >= Date.parse(w.FROM); d -= 864e5) if (new Date(d).getUTCDay() % 6) days.push(new Date(d).toISOString().slice(0, 10));
     let left = 0, stop = null, kept = 0;
     for (const d of days) {
-      let r = saved[d] && saved[d].rows; if (r) kept++;
+      // The state sometimes adds a filing to a past day. A fixed data set is made once, so it asks for every
+      // day again and uses the saved one only when the site does not answer.
+      const old = saved[d] && saved[d].rows; let r = w.FIXED ? null : old; if (r) kept++;
+      if (!r && stop && old) { r = old; kept++; }
       if (!r) {
         if (stop) { left++; continue; }
         try {
           const [y, m, dd] = d.split('-'), page = await charge(w.status, api, (a) => a.text(`${URLS.abc}?RPTTYPE=2&RPTDATE=${m}%2F${dd}%2F${y}`));
           r = page ? abcRows(page.text) : null;
           if (!r) throw trouble('down', page ? 'The report table was not found on the page; its layout may have changed' : 'The report page is missing (HTTP 404)');
-        } catch (e) { if (!e.kind) throw e; stop = e; left++; continue; }
+        } catch (e) { if (!e.kind) throw e; stop = e; if (!old) { left++; continue; } r = old; kept++; }
       }
-      // A past day's report does not change. A recent empty one may only be late, so it is asked for again.
+      // A past day's report seldom changes. A recent empty one may only be late, so it is asked for again.
       const age = (Date.parse(w.AS_OF) - Date.parse(d)) / 864e5; if (r.length ? age >= 2 : age >= 7) keep[d] = { rows: r };
       rows.push(...r.map((x) => ({ ...x, date: d })));
     }
     await mkdir('.cache', { recursive: true }); await writeFile(ABC_DAYS, JSON.stringify(keep)); // days that left the window fall away
     console.log(`abc: ${days.length} report days, ${kept} from the saved archive, ${left} not read, ${rows.length} filings`);
     if (stop && !rows.length) throw stop;
-    if (stop) { Object.assign(w.status, { partial: true, retryAt: stop.retryAt || null }); w.status.deferred.set('rows', 'daily reports'); w.status.notes.push(`${left} of ${days.length} daily reports could not be read: ${stop.message}. Earlier filings for those days are shown and the next scan asks again.`); }
+    if (stop) { Object.assign(w.status, { partial: true, retryAt: stop.retryAt || null }); w.status.deferred.set('rows', 'daily reports'); w.status.notes.push(`${left || kept} of ${days.length} daily reports could not be read${left ? '' : ' again'}: ${stop.message}. Earlier filings for those days are shown and the next scan asks again.`); }
     return rows;
   },
   map: (r) => {

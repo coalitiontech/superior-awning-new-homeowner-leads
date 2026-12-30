@@ -268,6 +268,11 @@ describe('operations', { concurrency: 4 }, () => {
     const win = (k) => one.sources.find((s) => s.key === k).window; assert.equal(win('beverly_hills'), 'Month of issue only: December'); assert.equal(win('la_permits'), 'Nov 16 to Dec 16'); assert.ok(!one.meta.dropped.some((d) => /It returns/.test(d.text)));
     await run(ws, 'collect.mjs', ['--rescore']); const two = json(ws, 'data/leads.json'); assert.deepEqual(two.meta.fixed, one.meta.fixed); assert.deepEqual(two.leads, one.leads);
   });
+  test('a fixed data set reads every license day again, and falls back to the saved days', async () => {
+    const ws = workspace(), only = ['abc'], args = ['--fixed', NOW.slice(0, 10)]; let m = await mock(); await scan(ws, m, { only }); await m.close();
+    m = await mock(); let r = await scan(ws, m, { only, args }); await m.close(); assert.equal(m.hits.abc, 23); assert.match(r.out, /23 report days, 0 from the saved archive, 0 not read, 3 filings/); const n = r.data.leads.length;
+    m = await mock(on('abc', { status: 503 })); r = await scan(ws, m, { only, args }); await m.close(); assert.match(r.out, /3 filings/); assert.equal(r.data.leads.length, n, 'an outage loses nothing');
+  });
   test('scan rows: written by scheduled scans only, and none on a re-score', async () => {
     const ws = workspace(), m = await mock(); await scan(ws, m, { only: ['placentia'] });
     assert.deepEqual(json(ws, '.cache/health.json').runs, [], 'a scan on a laptop leaves no row'); assert.deepEqual(json(ws, 'data/leads.json').meta.health.runs, []);

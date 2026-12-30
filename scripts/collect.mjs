@@ -76,7 +76,7 @@ if (raw) {
   for (const s of LIVE) {
     const prev = (H.sources[s.key] ||= { failStreak: 0 });
     const st = { calls: 0, waited: 0, notes: [], deferred: new Map() }; // a source's fetch sets calls, waited, partial, notes, retryAt
-    const run = { s, prev, st, t0: Date.now(), w: { AS_OF, FROM: windowFrom(s, AS_OF), DAYS: s.days || DAYS, status: st } };
+    const run = { s, prev, st, t0: Date.now(), w: { AS_OF, FIXED, FROM: windowFrom(s, AS_OF), DAYS: s.days || DAYS, status: st } };
     await pull(run); run.ms = Date.now() - run.t0; runs.push(run);
   }
   await parcelStep(runs);

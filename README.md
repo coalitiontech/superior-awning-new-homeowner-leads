@@ -6,7 +6,7 @@ A new owner sets up a house in the first months, and a new pool, deck or additio
 
 **Live site:** https://coalitiontech.github.io/superior-awning-new-homeowner-leads/ (password required)
 
-**A fixed data set.** The page covers one 30-day period and does not refresh: permits, license filings and new businesses from Nov 30 to Dec 30, 2026, and homes sold from Oct 31 to Nov 25, 2026. The Los Angeles County Assessor posts sales about 4 weeks late, so those were the latest sales it had. The data holds 2,944 leads from 13 public sources: 420 grade A, 1,073 B, 1,245 C and 206 D. Another 10,879 records were read and left out, each for a stated reason (apartment work, condos, fire rebuilds, roof-only permits on homes with no recent sale, and so on).
+**A fixed data set.** The page covers one 30-day period and does not refresh: permits, license filings and new businesses from Nov 30 to Dec 30, 2026, and homes sold from Oct 31 to Nov 25, 2026. The Los Angeles County Assessor posts sales about 4 weeks late, so those were the latest sales it had. The data holds 2,944 leads from 13 public sources: 420 grade A, 1,073 B, 1,245 C and 206 D. Another 10,881 records were read and left out, each for a stated reason (apartment work, condos, fire rebuilds, roof-only permits on homes with no recent sale, and so on).
 
 Orange County home sales are not in any free public record. Of the 90 Orange County leads, the 58 homes come from Anaheim and Placentia building permits, and the 32 businesses from state liquor license filings and Anaheim building permits. Dated Orange County sales need a paid data feed.
 
