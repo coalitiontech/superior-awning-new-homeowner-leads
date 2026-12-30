@@ -20,7 +20,7 @@ export function splitUnit(s) {
 }
 // "8200 E Sample Canyon Rd Anaheim, Ca 92808" -> street, unit, city, zip. city is given where the feed is one city's.
 export function parse(full, city = '') {
-  let s = squash(full); const z = /\b(\d{5})(?:-\d{4})?$/.exec(s); const zip = z ? z[1] : '';
+  let s = squash(full); const z = /\b(\d{5})(?:-\d{4})?$/.exec(s); const zip = z && z[1] !== '00000' ? z[1] : '';
   if (z) s = s.slice(0, z.index);
   s = s.replace(/[,\s]+(ca|california)\.?[,\s]*$/i, '').replace(/[,\s]+$/, '');
   if (city && s.toLowerCase().endsWith(city.toLowerCase())) s = s.slice(0, -city.length).replace(/[,\s]+$/, '');

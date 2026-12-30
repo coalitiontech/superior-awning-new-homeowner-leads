@@ -259,3 +259,20 @@ test('a month-only permit is timed from the 1st of its month, never worse than a
   for (const age of [3, 10, 17, 29, 45]) { const m = pts(age); assert.equal(m.length, 1, `age ${age}: ${m}`); if (age <= 30) assert.ok(m[0] >= Math.min(...day(age)) - 4 && m[0] <= Math.max(...day(14)), `age ${age}`); }
   assert.ok(pts(17)[0] > pts(45)[0]);
 });
+
+// The client asked for liquor licenses and restaurants to weigh the most among businesses.
+test('businesses: liquor licenses first, then restaurants and bars, ahead of every other kind', () => {
+  const lead = (segment, event, tags = []) => ({ kind: 'business', age: 5, address: '1 Example St', zip: '90001', contacts: [], f: { group: 'business', dateKind: 'issued', segment, event, tags, tier: 1 } });
+  const pts = (l, g) => RULES.filter((r) => r[1] === g && r[4](l)).reduce((a, r) => a + r[3], 0), total = (l) => RULES.filter((r) => r[4](l)).reduce((a, r) => a + r[3], 0);
+  const fresh = pts(lead('dining', 'abc_new'), 'Event'), passing = pts(lead('dining', 'abc_owner'), 'Event'), eat = pts(lead('dining', 'buildout', ['new_place']), 'Event');
+  const others = ['store', 'care', 'hotel'].flatMap((s) => [lead(s, 'buildout', ['new_place']), lead(s, 'bizopen')]);
+  assert.ok(fresh > eat && eat > passing, 'a new license leads, then a restaurant being fitted out, then a license changing hands');
+  for (const o of others) { assert.ok(pts(o, 'Event') < passing, 'every other event is below all three'); for (const s of ['dining', 'bar']) for (const e of ['abc_new', 'abc_owner']) assert.ok(total(o) < total(lead(s, e))); }
+  assert.equal(pts(lead('bar', 'x'), 'Fit'), pts(lead('dining', 'x'), 'Fit')); for (const s of ['store', 'care', 'hotel', 'other']) assert.ok(pts(lead(s, 'x'), 'Fit') < pts(lead('bar', 'x'), 'Fit'));
+  for (const s of ['dining', 'store']) assert.equal(RULES.filter((r) => /^e_buildout/.test(r[0]) && r[4](lead(s, 'buildout', ['new_place']))).length, 1, 'one build-out rule at a time');
+});
+
+test('a filler ZIP of zeros is no ZIP', async () => {
+  const { parse } = await import('../scripts/address.mjs');
+  assert.equal(parse('100 Example Blvd, Santa Monica, CA 00000').zip, ''); assert.equal(parse('100 Example Blvd, Santa Monica, CA 90401').zip, '90401');
+});

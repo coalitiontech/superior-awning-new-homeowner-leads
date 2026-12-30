@@ -4,6 +4,8 @@
 //   node scripts/collect.mjs                        fetch every source as of today in Los Angeles, then score
 //   node scripts/collect.mjs --rescore              re-score the last pull, no fetching
 //   --as-of <yyyy-mm-dd>                            as of another day (tests and checks only)
+//   --fixed <yyyy-mm-dd>                            a fixed data set that ends on this day: the page shows its dates
+//                                                   and says nothing about scans or refreshes. A re-score keeps it.
 //   --without placentia[,pasadena]                  leave sources out: not fetched, not read, not in the output.
 //                                                   Without la_sales, no parcel is looked up either.
 //   --out <file>                                    write somewhere other than data/leads.json
@@ -39,7 +41,8 @@ const WITHOUT = arg('--without', '').split(',').map((s) => s.trim()).filter(Bool
 const raw = RESCORE ? JSON.parse(await readFile(RAW, 'utf8')) : null;
 // The scan date is today where the client is. With UTC, an evening scan is dated tomorrow.
 const TIMEZONE = 'America/Los_Angeles';
-const AS_OF = raw ? raw.asOf : arg('--as-of', new Date().toLocaleDateString('en-CA', { timeZone: TIMEZONE }));
+const FIXED = raw ? raw.fixed || '' : arg('--fixed', '');
+const AS_OF = raw ? raw.asOf : FIXED || arg('--as-of', new Date().toLocaleDateString('en-CA', { timeZone: TIMEZONE }));
 const DAYS = 30; // the permit window; each source carries its own
 const STUCK = 4; // scans in a row before a source or a lookup that keeps failing asks for a person
 const SOME = +(process.env.LEADGEN_SOME || 5); // this many records in the last pull make an empty answer suspect (tests lower it)
@@ -47,7 +50,8 @@ const PARCEL_DAYS = 7; // the parcel layer is loaded weekly
 
 // ============================================================ SOURCES
 const SOURCES = [
-  ...ADAPTERS,
+  // A fixed period cannot hold a permit dated only by a month that began before it, so only the last month counts.
+  ...ADAPTERS.map((s) => (FIXED && s.months ? { ...s, months: 1 } : s)),
 ];
 // Sources looked at and not used, with the reason. Shown on the Sources tab.
 const CHECKED = NOT_USED;
@@ -79,7 +83,7 @@ if (raw) {
   for (const r of runs) settle(r);
   const used = new Set(records.map((r) => r.f && r.f.ain).filter(Boolean));
   parcels = Object.fromEntries(Object.entries(parcels).filter(([a]) => used.has(a)));
-  await writeFile('.cache/leads.raw.json', JSON.stringify({ asOf: AS_OF, report, outside, repeats, parcels, leads: records }));
+  await writeFile('.cache/leads.raw.json', JSON.stringify({ asOf: AS_OF, ...(FIXED ? { fixed: FIXED } : {}), report, outside, repeats, parcels, leads: records }));
 }
 
 // One source: fetch, map, and fall back on its last good pull when anything goes wrong.
@@ -180,18 +184,27 @@ for (const r of report) r.leads = onLeads(r.key);
 const RECORD = !RESCORE && (process.env.GITHUB_ACTIONS === 'true' || process.env.LEADGEN_RECORD_RUN === '1');
 if (RECORD) H.runs = [{ at: at(NOW()), s: Object.fromEntries(report.map((r) => [r.key, r.status])), leads: leads.length }, ...(H.runs || [])].slice(0, 14);
 const ORDER = Object.keys(DROP_TEXT), errors = Object.fromEntries(report.filter((r) => !['ok', 'partial', 'delayed', 'manual'].includes(r.status)).map((r) => [r.key, r.label]));
+// The dates a fixed page shows. The county posts sales weeks late, so homes sold have their own: from the
+// first day looked at to the newest sale posted.
+const soldDates = leads.filter((l) => l.f.group === 'sold').map((l) => l.date).sort();
+const PERIOD = FIXED ? { from: windowFrom({ days: DAYS }, AS_OF), to: AS_OF, soldFrom: soldDates.length ? windowFrom(LIVE.find((s) => s.key === 'la_sales') || { days: 60 }, AS_OF) : null, soldTo: soldDates[soldDates.length - 1] || null } : null;
+const day = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' }), monthOf = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long' });
+const windowText = (s) => (FIXED ? (s.months ? `Month of issue only: ${monthOf(AS_OF)}` : s.key === 'la_sales' && soldDates.length ? `${day(PERIOD.soldFrom)} to ${day(PERIOD.soldTo)}` : `${day(windowFrom(s, AS_OF))} to ${day(AS_OF)}`)
+  : s.months ? `Month of issue only: ${s.months === 2 ? 'this month and last' : `the last ${s.months} months`}` : `Last ${s.days || DAYS} days`);
+const dropText = (why) => { const text = DROP_TEXT[why] || why; return FIXED ? text.replace(/ It returns [^.]*\./, '') : text; }; // nothing returns to a fixed page
 const matched = {}; for (const l of leads) for (const s of l.f.services || []) matched[s.id] = (matched[s.id] || 0) + 1;
 
 const out = {
   meta: {
     ...CLIENT, timezone: TIMEZONE, asOf: AS_OF, from: windowFrom({ days: DAYS }, AS_OF), days: DAYS, saleDays: (LIVE.find((s) => s.key === 'la_sales') || {}).days || null, built: new Date().toISOString(), notes: NOTES,
     ...(WITHOUT.length ? { without: WITHOUT } : {}), ...(held ? { heldBack: held } : {}),
-    health: report.length ? { at: RESCORE ? (H.runs[0] || {}).at || null : at(NOW()), schedule: CLIENT.schedule || '', sources: report, runs: RESCORE ? [] : H.runs } : null,
-    dropped: Object.entries(dropped).sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0])).map(([why, d]) => ({ why, n: d.n, text: DROP_TEXT[why] || why, by: d.by })),
+    ...(PERIOD ? { fixed: PERIOD } : {}),
+    health: report.length && !FIXED ? { at: RESCORE ? (H.runs[0] || {}).at || null : at(NOW()), schedule: CLIENT.schedule || '', sources: report, runs: RESCORE ? [] : H.runs } : null,
+    dropped: Object.entries(dropped).sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0])).map(([why, d]) => ({ why, n: d.n, text: dropText(why), by: d.by })),
   },
   leads, contractors,
   services: services.map((s) => ({ ...s, n: matched[s.id] || 0 })),
-  sources: LIVE.map(({ fetch, map, fresh, months, ...s }) => ({ ...s, window: months ? `Month of issue only: ${months === 2 ? 'this month and last' : `the last ${months} months`}` : `Last ${s.days || DAYS} days`, ...(months ? { months } : {}), count: main(s.key), onLeads: onLeads(s.key), error: errors[s.key] || undefined })),
+  sources: LIVE.map(({ fetch, map, fresh, months, ...s }) => ({ ...s, window: windowText({ ...s, months }), ...(months ? { months } : {}), count: main(s.key), onLeads: onLeads(s.key), error: errors[s.key] || undefined })),
   checked: CHECKED,
   rules: RULES.map(([id, group, label, pts]) => ({ id, group, label, pts, n: leads.filter((l) => l.why.some((w) => w.id === id)).length })),
   groups: GROUP_WHY,

@@ -209,6 +209,6 @@ test('a business cover: plans are a lead, a job someone has is not', () => {
 });
 
 test('no rule carries a lead to A alone, and every reason has its sentence', () => {
-  assert.ok(Math.max(...RULES.map((r) => r[3])) <= 30); for (const why of ['taken_down', 'cover_built', 'no_street_front', 'chain']) assert.ok(DROP_TEXT[why], why);
+  assert.ok(Math.max(...RULES.map((r) => r[3])) <= 32, 'no single fact makes a grade'); for (const why of ['taken_down', 'cover_built', 'no_street_front', 'chain']) assert.ok(DROP_TEXT[why], why);
   for (const r of RULES) assert.ok(/^[A-Z]/.test(r[2]) && !/[\u2013\u2014]/.test(r[2]), r[2]);
 });

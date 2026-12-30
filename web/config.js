@@ -10,6 +10,9 @@ window.LEAD_CONFIG = function (data, fmt) {
   const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
   const ageOf = (d) => dayDiff(d, M.asOf);
   const ago = (n) => (n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${n0(n)} days ago`);
+  // A fixed data set shows dates only: "6 days ago" would be wrong the day after it was made.
+  const FIXED = M.fixed || null;
+  const span = (a, b) => `${short(a)} to ${short(b)}`;
   const plural = (n, one, many) => `${n0(n)} ${n === 1 ? one : many}`;
   const SRC = Object.fromEntries((data.sources || []).map((s) => [s.key, s]));
   const srcShort = (k) => (SRC[k] ? SRC[k].short || SRC[k].name : k);
@@ -33,12 +36,12 @@ window.LEAD_CONFIG = function (data, fmt) {
     const by = (biz) => { const m = new Map(); data.leads.forEach((l) => { if (l.f.county === 'Orange County' && (l.f.audience === 'commercial') === biz) m.set(l.source, (m.get(l.source) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]); };
     const from = (rows) => list(rows.map(([k, n]) => `${inText(SRC[k] ? SRC[k].name : k)} (${n0(n)})`));
     const homes = by(false), biz = by(true), nh = homes.reduce((a, r) => a + r[1], 0), nb = biz.reduce((a, r) => a + r[1], 0);
-    if (!nh && !nb) return 'No Orange County leads are on the page in this scan.';
+    if (!nh && !nb) return 'No Orange County leads are on the page.';
     return `Of the ${plural(nh + nb, 'Orange County lead', 'Orange County leads')} on this page, ${nh ? `${plural(nh, 'home comes', 'homes come')} from ${from(homes)}` : 'none is a home'}${nb ? `, and ${plural(nb, 'business comes', 'businesses come')} from ${from(biz)}` : ''}.`;
   };
   const GROUPS = [
-    { key: 'owner_project', aud: 'residential', label: 'New owners with a project', tab: 'New owners', sub: `Sold within a year, then a permit or sign-off in the last ${PERMIT_DAYS} days` },
-    { key: 'sold', aud: 'residential', label: `Sold in the last ${SOLD_DAYS} days`, tab: 'Sold', sub: 'Los Angeles County only: Orange County sales are not in any free public record' },
+    { key: 'owner_project', aud: 'residential', label: 'New owners with a project', tab: 'New owners', sub: `Sold within a year, then a permit or sign-off ${FIXED ? `from ${span(FIXED.from, FIXED.to)}` : `in the last ${PERMIT_DAYS} days`}` },
+    { key: 'sold', aud: 'residential', label: FIXED && FIXED.soldFrom ? `Sold ${span(FIXED.soldFrom, FIXED.soldTo)}` : `Sold in the last ${SOLD_DAYS} days`, tab: 'Sold', sub: 'Los Angeles County only: Orange County sales are not in any free public record' },
     { key: 'project', aud: 'residential', label: 'Home projects', tab: 'Projects', sub: 'Pools, decks, patios, additions and finished work' },
     { key: 'dining', aud: 'commercial', label: 'Restaurants and bars', tab: 'Restaurants', sub: 'New places with seating, or a license changing hands' },
     { key: 'business', aud: 'commercial', label: 'Shops and other businesses', tab: 'Shops', sub: 'New shop fronts, hotels and child care' },
@@ -120,7 +123,7 @@ window.LEAD_CONFIG = function (data, fmt) {
     if (c && l.f.ownerBuilder && obOn(l).length && companyOn(l).length) out.push(`Company on: ${list(companyOn(l).map(jobNoun))}`);
     if (phoneOf(l)) out.push('Phone on file'); else if (c && out.length === 0) out.push('Company on the permit');
     if (l.f.pool && !(l.f.tags || []).includes('pool')) out.push('Pool');
-    if (m != null && m <= 24) out.push(m < 1 ? 'New owner this month' : m <= 12 ? `New owner, ${plural(m, 'month', 'months')}` : `Sold ${m} months before`);
+    if (m != null && m <= 24) out.push(FIXED ? (m <= 12 ? `New owner, sold ${monthName(l.f.saleDate)}` : `Sold ${monthName(l.f.saleDate, true)}`) : m < 1 ? 'New owner this month' : m <= 12 ? `New owner, ${plural(m, 'month', 'months')}` : `Sold ${m} months before`);
     if (l.f.ownerBuilder) out.push(obChip(l));
     if (twoRecords(l)) out.push('Two records');
     return out.slice(0, 3);
@@ -177,7 +180,7 @@ window.LEAD_CONFIG = function (data, fmt) {
   const COVERED = 'A patio cover is on file here already, so the sides and the windows are what is left to shade.';
   function whyNow(l) {
     const f = l.f, p = trigger(l), tags = f.tags || [];
-    if (f.group === 'sold') return `The Assessor's record shows a sale dated ${date(f.saleDate || l.date)}, ${ago(ageOf(f.saleDate || l.date))}. A new owner sets the house up in the first months: window coverings, the patio, the yard.${f.pool ? ' The home has a pool on the Assessor\'s record.' : ''}`;
+    if (f.group === 'sold') return `The Assessor's record shows a sale dated ${date(f.saleDate || l.date)}${FIXED ? '' : `, ${ago(ageOf(f.saleDate || l.date))}`}. A new owner sets the house up in the first months: window coverings, the patio, the yard.${f.pool ? ' The home has a pool on the Assessor\'s record.' : ''}`;
     if (f.group === 'owner_project' && p) {
       const n = f.daysSaleToPermit, exact = n != null && !['month', 'activity'].includes(p.dateKind);
       const head = `Sale dated ${date(f.saleDate)}. ${permitSentence(p)}${exact ? ` That is ${n === 0 ? 'the same day' : plural(n, 'day', 'days') + ' after the sale date'}.` : ''}${p.sellerJob ? ' The seller took the permit out.' : ''}`;
@@ -345,7 +348,7 @@ window.LEAD_CONFIG = function (data, fmt) {
     FLAG('company', 'Any contractor on a permit', (l) => !!company(l)),
     FLAG('pool', 'Has a pool', (l) => !!l.f.pool || (l.f.tags || []).includes('pool')),
     FLAG('ownerBuilder', 'Owner as builder', (l) => !!l.f.ownerBuilder),
-    { key: 'owner', label: 'Home sold within the last', one: true, get: ownerWithin, order: ['6', '12', '24'], labels: { 6: '6 months', 12: '12 months', 24: '24 months' }, aud: 'residential' },
+    { key: 'owner', label: FIXED ? 'Home sold within' : 'Home sold within the last', one: true, get: ownerWithin, order: ['6', '12', '24'], labels: Object.fromEntries(['6', '12', '24'].map((n) => [n, `${n} months${FIXED ? ` before ${short(M.asOf)}` : ''}`])), aud: 'residential' },
     { key: 'project', label: 'What happened', get: projectTypes },
     { key: 'stage', label: 'Stage', get: (l) => l.f.stage || '-', order: ['issued', 'done', 'plan'], labels: STAGE },
     { key: 'prop', label: 'Property type', get: (l) => (isHome(l) ? l.f.propType || 'unknown' : '-'), order: Object.keys(PROP), labels: PROP, aud: 'residential' },
@@ -390,7 +393,7 @@ window.LEAD_CONFIG = function (data, fmt) {
         [(shown || leads).length, 'Leads shown', { reset: true }],
         [ns((l) => l.grade === 'A'), 'Grade A', { only: ['grade', 'A'] }],
         [n(g('owner_project')), 'New owners with a project', { list: 'owner_project' }],
-        [n(g('sold')), `Homes sold, last ${SOLD_DAYS} days`, { list: 'sold' }],
+        [n(g('sold')), FIXED && FIXED.soldFrom ? `Homes sold, ${span(FIXED.soldFrom, FIXED.soldTo)}` : `Homes sold, last ${SOLD_DAYS} days`, { list: 'sold' }],
         [n(g('project')), 'Home projects', { list: 'project' }],
         [n((l) => !isHome(l)), 'Businesses', { aud: 'commercial' }],
         [ns((l) => !!company(l)), 'With any contractor on a permit', { only: ['company', 'yes'] }],

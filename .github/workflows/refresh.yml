@@ -1,4 +1,6 @@
-# Twice-daily refresh of the lead page.
+# Builds the lead page from a fixed 30-day period. It has no timer and runs only when a
+# person starts it (Actions, Refresh data, Run workflow), and every run covers the same dates.
+# The dates come from --fixed below. README.md says how to go back to a page that refreshes.
 # VERIFY_MIN is the fewest leads a page may have and still be published: about a third of a
 # normal scan. The page check and scripts/publish.sh both read it.
 #
@@ -21,9 +23,6 @@
 name: Refresh data
 
 on:
-  schedule:
-    - cron: '17 14 * * *'   # 6:17 am Pacific (7:17 am in summer)
-    - cron: '17 2 * * *'    # 6:17 pm Pacific the evening before (7:17 pm in summer)
   workflow_dispatch:
 
 permissions:
@@ -68,7 +67,7 @@ jobs:
         id: collect
         run: |
           set +e
-          node scripts/collect.mjs
+          node scripts/collect.mjs --fixed 2026-12-30
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
       - name: Save history

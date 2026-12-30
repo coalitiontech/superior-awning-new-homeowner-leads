@@ -8,7 +8,7 @@
     "node": ">=20.12"
   },
   "scripts": {
-    "collect": "node scripts/collect.mjs",
+    "collect": "node scripts/collect.mjs --fixed 2026-12-30",
     "rescore": "node scripts/collect.mjs --rescore",
     "report": "node scripts/report.mjs",
     "preview": "node scripts/build.mjs --preview",

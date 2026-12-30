@@ -6,7 +6,6 @@ export const CLIENT = {
   subtitle: 'Homes that changed hands, homes with outdoor projects, and new restaurants and shops in Los Angeles and Orange counties',
   site: 'https://superiorawning.com',
   region: 'CA',
-  schedule: 'Twice a day, at 6:17 am and 6:17 pm Pacific (7:17 in summer).', // the two cron lines in .github/workflows/refresh.yml
   currency: 'USD', locale: 'en-US',
 };
 

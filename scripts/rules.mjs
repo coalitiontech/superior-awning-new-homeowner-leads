@@ -9,6 +9,8 @@ const home = (l) => l.kind === 'home', biz = (l) => l.kind === 'business';
 const kind = (l, ...k) => k.includes(l.f.dateKind), DAY = ['issued', 'signed_off', 'applied', 'started', 'plan'];
 const partner = (l) => (l.contacts || []).filter((c) => c.partner);
 const event = (l, e) => biz(l) && l.f.event === e;
+// Liquor licenses and restaurants carry the most points among businesses, as the client asked.
+const eats = (l) => ['dining', 'bar'].includes(l.f.segment) || tag(l, 'outdoor_dining');
 
 // shade: a cover is the whole job. Open to us: plans with no builder named (the cover may be one part of
 // the job), or the owner as builder.
@@ -72,11 +74,12 @@ export const RULES = [
   ['e_cover_in', 'Event', 'A new patio cover is going up here already, or has just gone up', -18, (l) => !!l.f.coverHere],
   ['e_rebuild', 'Event', 'A rebuild this size leaves the house empty for months', -25, (l) => home(l) && !!l.f.rebuild],
   ['e_units', 'Event', 'Two or more homes are being made on this lot, so the owner may be an investor', -20, (l) => home(l) && !!l.f.units],
-  ['e_abc_new', 'Event', 'New liquor license at this address', 25, (l) => event(l, 'abc_new')],
-  ['e_buildout', 'Event', 'New restaurant, shop or hotel being fitted out, or outdoor dining in the plans', 22, (l) => event(l, 'buildout') && tag(l, 'new_place', 'outdoor_dining')],
+  ['e_abc_new', 'Event', 'New liquor license at this address', 32, (l) => event(l, 'abc_new')],
+  ['e_buildout', 'Event', 'New restaurant or bar being fitted out, or outdoor dining in the plans', 24, (l) => event(l, 'buildout') && tag(l, 'new_place', 'outdoor_dining') && eats(l)],
+  ['e_buildout_shop', 'Event', 'New shop, hotel or other business being fitted out', 16, (l) => event(l, 'buildout') && tag(l, 'new_place', 'outdoor_dining') && !eats(l)],
   ['e_front', 'Event', 'Work on the front of a place already open', 14, (l) => event(l, 'buildout') && !tag(l, 'new_place', 'outdoor_dining') && !!l.f.front],
   ['e_inside', 'Event', 'Inside work at a place already open', 6, (l) => event(l, 'buildout') && !tag(l, 'new_place', 'outdoor_dining') && !l.f.front],
-  ['e_abc_owner', 'Event', 'Liquor license changing hands', 15, (l) => event(l, 'abc_owner')],
+  ['e_abc_owner', 'Event', 'Liquor license changing hands', 22, (l) => event(l, 'abc_owner')],
   ['e_bizopen', 'Event', 'New business location registered', 15, (l) => event(l, 'bizopen')],
   ['e_abc_other', 'Event', 'Other license filing', 5, (l) => event(l, 'abc_other')],
   ['e_two', 'Event', 'Two separate records at this address', 8, (l) => biz(l) && l.f.twoRecords],
@@ -89,7 +92,7 @@ export const RULES = [
   ['f_owner_occ', 'Fit', "Homeowner's exemption on the roll for the current owner", 6, (l) => !!l.f.ownerOcc],
   ['f_oc', 'Fit', 'Orange County home: pool, size and owner are not free to look up, so it gets the average those facts add elsewhere', 6, (l) => home(l) && l.f.county === 'Orange County' && !l.f.sqft],
   ['f_dining', 'Fit', 'Restaurant, café or other eating place', 20, (l) => l.f.segment === 'dining'],
-  ['f_bar', 'Fit', 'Bar, taproom, brewery or tasting room', 15, (l) => l.f.segment === 'bar'],
+  ['f_bar', 'Fit', 'Bar, taproom, brewery or tasting room', 20, (l) => l.f.segment === 'bar'],
   ['f_care', 'Fit', 'Child care or school', 12, (l) => l.f.segment === 'care'],
   ['f_hotel', 'Fit', 'Hotel, club or fitness center', 10, (l) => l.f.segment === 'hotel'],
   ['f_store', 'Fit', 'Shop, salon or other street front', 7, (l) => l.f.segment === 'store'],

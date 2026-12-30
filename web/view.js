@@ -28,7 +28,7 @@
   let passing = [], rows = [], selected = null, lastFocus = null;
 
   // ------------------------------------------------------------ source health (meta.health from collect.mjs)
-  const HL = M.health || null;
+  const HL = M.health || null, FIXED = M.fixed || null; // a fixed data set has dates and no source health
   const LEVEL = { ok: 'ok', partial: 'note', delayed: 'note', capped: 'wait', paused: 'wait', down: 'bad', auth: 'bad', manual: 'manual' };
   const SHORT = { ok: 'connected', partial: 'some lookups deferred', delayed: 'delayed', capped: 'paused, limit reached', paused: 'paused until its limit resets', down: 'not responding', auth: 'key refused', manual: 'manual' };
   const PAUSE = { capped: 'Paused, limit reached', paused: 'Paused until its limit resets' };
@@ -59,7 +59,8 @@
     const w = wins.length > 1 ? `Sales since ${short(since(wins[0]))}, permits and filings since ${short(since(wins[wins.length - 1]))}` : `Since ${short(M.from)}`;
     // A source that dates by month only can show leads from before the window start: say so here, once.
     const byMonth = [...new Set(data.leads.filter((l) => l.f.dateKind === 'month').map((l) => H.srcArea(l.source)))];
-    $('status').innerHTML = `<span>${healthLine() || `Records up to ${date(M.asOf)}`}</span><span>${w}${byMonth.length ? ` (${esc(fmt.list(byMonth))} by month)` : ''}</span>`;
+    if (FIXED) $('status').innerHTML = `<span>Permits, licenses and new businesses: ${short(FIXED.from)} to ${date(FIXED.to)}</span>${FIXED.soldFrom ? `<span>Homes sold: ${short(FIXED.soldFrom)} to ${date(FIXED.soldTo)}, the latest the county had posted</span>` : ''}`;
+    else $('status').innerHTML = `<span>${healthLine() || `Records up to ${date(M.asOf)}`}</span><span>${w}${byMonth.length ? ` (${esc(fmt.list(byMonth))} by month)` : ''}</span>`;
     $('footer').innerHTML = cfg.footer();
     if (M.sample) {
       $('sample').hidden = false;
@@ -94,7 +95,7 @@
     const sale = f.saleDate && f.dateKind !== 'sale' && cell(f.saleDate) >= 0 ? `<path class="sale" d="${dayPath(cell(f.saleDate), cell(f.saleDate))}"/>` : '';
     return `<svg class="strip" viewBox="0 0 ${w * CW - CG} ${CH}" preserveAspectRatio="none" aria-hidden="true"><use href="#strip${w}"/>${sale}${on}</svg>`;
   }
-  const whenLine = (l) => `<span>${esc(H.dateLabel(l))}</span>${l.f.dateKind === 'month' ? '' : `<span>${H.ago(l.age == null ? H.ageOf(l.date) : l.age)}</span>`}`;
+  const whenLine = (l) => `<span>${esc(H.dateLabel(l))}</span>${FIXED || l.f.dateKind === 'month' ? '' : `<span>${H.ago(l.age == null ? H.ageOf(l.date) : l.age)}</span>`}`;
 
   // ------------------------------------------------------------ card
   const tick = (l, where) => `<label class="pick"><input type="checkbox" data-pick="${esc(l.id)}"${picks.has(l.id) ? ' checked' : ''}><span class="sr">Put ${esc(l.title)} on the mailing list</span>${where || ''}</label>`;
@@ -152,7 +153,7 @@
       if (g.key === 'county' && flags.length === 0) parts.push(['@flags', '']);
     }
     const html = parts.map(([k, h]) => (k === '@flags' ? (flags.length ? `<fieldset><legend>On the record</legend>${flags.join('')}</fieldset>` : '') +
-      `<fieldset><legend>Date</legend><div class="quick">${[7, 14].map((d) => `<button type="button" class="btn ghost sm" data-last="${d}" data-f="last${d}"${core.F.dfrom === since(d) ? ' aria-pressed="true"' : ''}>Last ${d} days</button>`).join('')}</div>
+      `<fieldset><legend>Date</legend><div class="quick">${[7, 14].map((d) => `<button type="button" class="btn ghost sm" data-last="${d}" data-f="last${d}"${core.F.dfrom === since(d) ? ' aria-pressed="true"' : ''}>${FIXED ? `Since ${short(since(d))}` : `Last ${d} days`}</button>`).join('')}</div>
        <div class="dates"><label>From <input type="date" id="dfrom" data-f="dfrom" value="${esc(core.F.dfrom)}"></label><label>To <input type="date" id="dto" data-f="dto" value="${esc(core.F.dto)}"></label></div></fieldset>` : h)).join('');
     box.innerHTML = `<div class="fhead"><h2>Filters</h2><button type="button" class="btn ghost sm" data-fclose data-f="fclose">Close</button></div>${html}
       <div class="ffoot"><button type="button" class="btn ghost" data-reset data-f="reset">Reset filters</button><button type="button" class="btn solid" data-fclose data-f="fdone">Show ${H.plural(rows.length, 'lead', 'leads')}</button></div>`;
@@ -354,7 +355,7 @@
           <button type="button" class="btn ghost sm" data-go="${prev ? esc(prev.id) : ''}"${prev ? '' : ' disabled'}>Previous</button><button type="button" class="btn ghost sm" data-go="${next ? esc(next.id) : ''}"${next ? '' : ' disabled'}>Next</button>
           <button type="button" class="btn ghost sm" data-close>Close</button></div>
         <div class="dt">${heat(l, 'div')}<div><h2 id="dtitle" tabindex="-1">${esc(l.title)}</h2><p>${H.isHome(l) || l.title.includes(l.address) ? '' : esc(l.address) + ', '}${esc(l.city)}, ${esc(l.region || '')} ${esc(l.zip)}</p><p class="what">${esc(l.type)}</p></div></div>
-        <div class="dstrip">${strip(l)}<p class="when"><span>${short(since(w))}</span><b>${esc(H.dateLabel(l))}${l.f.dateKind === 'month' ? '' : `, ${H.ago(l.age == null ? H.ageOf(l.date) : l.age)}`}</b><span>${short(M.asOf)}</span></p>${l.f.dateKind === 'month' ? `<p class="wnote">${esc(H.monthNote(l))}</p>` : ''}</div>
+        <div class="dstrip">${strip(l)}<p class="when"><span>${short(since(w))}</span><b>${esc(H.dateLabel(l))}${FIXED || l.f.dateKind === 'month' ? '' : `, ${H.ago(l.age == null ? H.ageOf(l.date) : l.age)}`}</b><span>${short(M.asOf)}</span></p>${l.f.dateKind === 'month' ? `<p class="wnote">${esc(H.monthNote(l))}</p>` : ''}</div>
         <div class="dact"><label>Status <select data-status>${core.statuses.map((s) => `<option${core.statusOf(l) === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
           ${H.mailRow(l) ? tick(l, '<span>On the mailing list</span>') : '<span class="muted">No ZIP on the record, so it cannot be mailed</span>'}</div>
       </header>
@@ -372,7 +373,7 @@
       <section><h3><label for="note">Notes</label></h3><textarea id="note" data-note rows="3" placeholder="Saved in this browser only">${esc(core.noteOf(l))}</textarea></section>
       ${permits ? `<section><h3>${H.plural(l.f.permits.length, 'permit', 'permits')} on file</h3><ul class="permits">${permits}</ul></section>` : ''}
       <section><h3>Record</h3>${dl(cfg.record(l))}<p class="links"><a href="${maps}" target="_blank" rel="noopener">Map</a>${(l.links || []).map((k) => `<a href="${esc(k.url)}" target="_blank" rel="noopener">${esc(k.label)}</a>`).join('')}</p></section>
-      <section><h3>Why grade ${l.grade}</h3><table class="why-t"><tbody>${(l.why || []).map((r) => `<tr><td>${esc(r.label)}</td><td class="num">${r.pts > 0 ? '+' : ''}${r.pts}</td></tr>`).join('')}<tr class="sum"><td>Score</td><td class="num">${l.score}</td></tr></tbody></table></section>`;
+      <section><h3>Why grade ${l.grade}</h3><table class="why-t"><tbody>${(l.why || []).map((r) => `<tr><td>${esc(r.label)}</td><td class="num">${r.pts > 0 ? '+' : ''}${r.pts}</td></tr>`).join('')}<tr class="sum"><td>Score</td><td class="num">${l.score}</td></tr></tbody></table>${FIXED ? `<p class="muted">Days are counted back from ${date(FIXED.to)}.</p>` : ''}</section>`;
     const d = $('drawer'); d.hidden = false; d.scrollTop = 0;
     let who = recips.some((r) => r.key === who0) ? who0 : (recips.find((r) => r.org && `co:${r.org}` === who0) || recips.find((r) => r.org && /^co:/.test(who0 || '')) || recips[0]).key;
     const fill = () => {
@@ -419,7 +420,7 @@
   const COMP = cfg.COMPANIES.map((c) => { const ls = c.ids.map((id) => byId.get(id)).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date)); return { ...c, ls, last: ls[0] ? ls[0].date : '', cities: [...new Set(ls.map((l) => l.city))] }; }).filter((c) => c.ls.length);
   function renderCompanies() {
     $('view-companies').innerHTML = `<h2>Companies to call</h2>
-      <p class="lede">${COMP.length ? `${H.plural(COMP.length, 'builder, pool or landscaping company is', 'builders, pool and landscaping companies are')} named on the permits behind these leads, ${n0(COMP.filter((c) => c.phone).length)} with a phone. Each is listed once, however many jobs it has.` : 'No builder, pool or landscaping company is named on a permit in this scan.'} New restaurants and shops have no phone in the records: find them under Businesses on the Leads tab.</p>
+      <p class="lede">${COMP.length ? `${H.plural(COMP.length, 'builder, pool or landscaping company is', 'builders, pool and landscaping companies are')} named on the permits behind these leads, ${n0(COMP.filter((c) => c.phone).length)} with a phone. Each is listed once, however many jobs it has.` : 'No builder, pool or landscaping company is named on a permit here.'} New restaurants and shops have no phone in the records: find them under Businesses on the Leads tab.</p>
       ${COMP.length ? `<div class="tools"><input type="search" id="cq" placeholder="Search company, city, role" aria-label="Search companies"><label class="opt inline"><input type="checkbox" id="cp"><span>With a phone on file</span></label>
       <label class="pickone">Order <select id="cs"><option value="recent">Latest activity first</option><option value="jobs">Most jobs first</option><option value="name">By name</option></select></label>
       <button type="button" class="btn solid" id="ccsv">Export companies (CSV)</button><span class="muted" id="cn"></span></div><div id="crows"></div>` : ''}`;
@@ -427,7 +428,7 @@
   }
   const by = { recent: (a, b) => b.last.localeCompare(a.last) || b.ls.length - a.ls.length, jobs: (a, b) => b.ls.length - a.ls.length || b.last.localeCompare(a.last), name: (a, b) => a.company.localeCompare(b.company) };
   const compNow = () => COMP.filter((c) => (!C.phone || c.phone) && (!C.q || C.q.toUpperCase().split(/\s+/).every((w) => [c.company, c.role, c.phone, c.license, ...c.cities].join(' ').toUpperCase().includes(w)))).sort(by[C.sort]);
-  const latest = (l) => `${esc(H.dateLabel(l))}${l.f.dateKind === 'month' ? '' : `<span class="l2">${H.ago(H.ageOf(l.date))}</span>`}`;
+  const latest = (l) => `${esc(H.dateLabel(l))}${FIXED || l.f.dateKind === 'month' ? '' : `<span class="l2">${H.ago(H.ageOf(l.date))}</span>`}`;
   const leadLink = (l) => `<button type="button" class="link" data-open="${esc(l.id)}">${esc(l.title)}, ${esc(l.city)}</button>`;
   function drawCompanies() {
     const list = compNow(); $('cn').textContent = `${H.plural(list.length, 'company', 'companies')}`;
@@ -471,13 +472,13 @@
       ${(HL.runs || []).length ? `<h3>Recent scans</h3>${table(['Scan', 'Sources', '#Leads'], HL.runs.map((r) => { const bad = Object.entries(r.s).filter(([, v]) => !['ok', 'manual'].includes(v)), all = Object.values(r.s).filter((v) => v !== 'manual').length;
         return [when(r.at), bad.length ? bad.map(([k, v]) => `<span class="run">${mark(v)}${esc(H.srcShort(k))}: ${SHORT[v] || esc(v)}</span>`).join('') + (all > bad.length ? `<span class="run">${mark('ok')}${n0(all - bad.length)} connected</span>` : '') : `${mark('ok')}${all === 1 ? 'Connected' : `All ${n0(all)} connected`}`, n0(r.leads)]; }), 'runs')}` : `<h3>Recent scans</h3><p>No scheduled scans yet.${HL.schedule ? ' ' + esc(HL.schedule) : ''}</p>`}` : '';
     $('view-sources').innerHTML = `<h2>Sources</h2>
-      <p class="lede">${n0(data.leads.length)} leads from ${H.plural(used.length, 'public source', 'public sources')}, as of ${date(M.asOf)}. ${HL ? 'The page updates after each scan.' : 'This is a single scan and does not refresh.'}</p>
+      <p class="lede">${n0(data.leads.length)} leads from ${H.plural(used.length, 'public source', 'public sources')}${FIXED ? `. The data set is fixed and does not refresh: permits, licenses and new businesses from ${short(FIXED.from)} to ${date(FIXED.to)}${FIXED.soldFrom ? `, and homes sold from ${short(FIXED.soldFrom)} to ${date(FIXED.soldTo)}. The county posts sales about four weeks late, so those were the latest it had` : ''}.` : `, as of ${date(M.asOf)}. ${HL ? 'The page updates after each scan.' : 'This is a single scan and does not refresh.'}`}</p>
       <p>${esc(cfg.orangeNote)}</p><p>${esc(cfg.saleNote)}</p>
-      ${failed.length ? `<p>Not fresh in this scan: ${esc(fmt.list(failed.map((s) => s.name)))}. The table below shows which pull each one comes from.</p>` : ''}
+      ${failed.length ? `<p>${FIXED ? 'Taken from an earlier pull' : 'Not fresh in this scan'}: ${esc(fmt.list(failed.map((s) => s.name)))}.${HL ? ' The table below shows which pull each one comes from.' : ''}</p>` : ''}
       ${M.heldBack ? `<p>${H.plural(M.heldBack, 'lower scored lead is', 'lower scored leads are')} held back to keep the page quick.</p>` : ''}
       ${health}
       <h3>Sources used</h3><p>In this table each lead counts once, under the source that set its date.</p>
-      ${table(['Source', 'Publisher', 'What it gives', 'Contact on the record', 'How fresh', 'Window', '#Leads it dated'], used.map((s) => [`<b>${esc(s.name)}</b>${s.area ? `<span class="l2">${esc(s.area)}</span>` : ''}`, `${esc(s.publisher)}<span class="l2"><a href="${esc(s.url)}" target="_blank" rel="noopener">${host(s.url)}</a></span>`, esc(s.provides), esc(s.contact), esc(s.lag), esc(s.window || `Last ${n0(s.days || M.days)} days`), n0(s.count)]), 'used')}
+      ${table(['Source', 'Publisher', 'What it gives', 'Contact on the record', FIXED ? 'Publisher updates' : 'How fresh', FIXED ? 'Dates' : 'Window', '#Leads it dated'], used.map((s) => [`<b>${esc(s.name)}</b>${s.area ? `<span class="l2">${esc(s.area)}</span>` : ''}`, `${esc(s.publisher)}<span class="l2"><a href="${esc(s.url)}" target="_blank" rel="noopener">${host(s.url)}</a></span>`, esc(s.provides), esc(s.contact), esc(s.lag), esc(s.window || `Last ${n0(s.days || M.days)} days`), n0(s.count)]), 'used')}
       ${dropped.length ? `<h3>Left out, and why</h3><p>${H.plural(dropped.reduce((a, d) => a + d.n, 0), 'record was', 'records were')} read and not turned into leads.</p>${table(['#Records', 'Reason'], dropped.map((d) => [n0(d.n), esc(sentence(d.text))]), 'left')}` : ''}
       <h3>What each source provides</h3>
       ${table(['Field'].concat(cfg.fieldMatrix.cols), cfg.fieldMatrix.rows.map((r) => r.map((v, i) => (i ? `<span class="${/^(No|n\/a|Not)/.test(v) ? 'muted' : ''}">${esc(v)}</span>` : `<b>${esc(v)}</b>`))), 'matrix')}
@@ -492,14 +493,14 @@
     const groups = [...new Set((data.rules || []).map((r) => r.group))], pts = (n) => `${n > 0 ? '+' : ''}${n}`;
     const ex = data.leads[0], raw = ex ? (ex.why || []).reduce((a, r) => a + r.pts, 0) : 0;
     $('view-scoring').innerHTML = `<h2>Scoring</h2>
-      <p class="lede">Each lead scores from 0 to 100: the points of every rule it matches, added up. This page is written by the scoring code, so it always agrees with the board.</p>
+      <p class="lede">Each lead scores from 0 to 100: the points of every rule it matches, added up. This page is written by the scoring code, so it always agrees with the board.${FIXED ? ` Days are counted back from ${date(FIXED.to)}.` : ''}</p>
       <h3>Grades</h3>
-      ${table(['Grade', 'Score', 'What to do', '#Leads now'], G.map((g, i) => [`<span class="heat g-${g.g}"><b>${g.g}</b></span>`, `${g.min < 0 ? 0 : g.min} to ${i ? G[i - 1].min - 1 : 100}`, esc(g.action || ''), n0(data.leads.filter((l) => l.grade === g.g).length)]), 'grades')}
+      ${table(['Grade', 'Score', 'What to do', '#Leads'], G.map((g, i) => [`<span class="heat g-${g.g}"><b>${g.g}</b></span>`, `${g.min < 0 ? 0 : g.min} to ${i ? G[i - 1].min - 1 : 100}`, esc(g.action || ''), n0(data.leads.filter((l) => l.grade === g.g).length)]), 'grades')}
       <h3>Grades by group</h3>
       ${table(['Group'].concat(G.map((g) => '#' + g.g), '#All'), GROUPS.map((g) => [esc(g.label)].concat(spread(data.leads.filter((l) => l.f.group === g.key)))), 'spread')}
       <h3>Rules</h3>
       ${table(['Rule', '#Points', '#Leads matching'], groups.flatMap((g) => [{ group: `<b>${esc(g)}</b> ${esc((data.groups || {})[g] || '')}` }].concat(data.rules.filter((r) => r.group === g).map((r) => [esc(r.label), pts(r.pts), `${n0(r.n)} <span class="muted">(${Math.round((100 * r.n) / total)}%)</span>`]))), 'rules')}
-      ${ex ? `<h3>Worked example</h3><p>The top lead right now: <button type="button" class="link" data-open="${esc(ex.id)}">${esc(ex.title)}, ${esc(ex.city)}</button>. ${esc(ex.type)}. ${esc(H.dateLabel(ex))}.</p>
+      ${ex ? `<h3>Worked example</h3><p>The top lead: <button type="button" class="link" data-open="${esc(ex.id)}">${esc(ex.title)}, ${esc(ex.city)}</button>. ${esc(ex.type)}. ${esc(H.dateLabel(ex))}.</p>
       ${table(['Rule matched', '#Points'], (ex.why || []).map((r) => [esc(r.label), pts(r.pts)]).concat(raw !== ex.score ? [['Points added up', String(raw)], [`Score is kept between 0 and 100`, pts(ex.score - raw)]] : [], [['<b>Score</b>', `<b>${ex.score}, grade ${ex.grade}</b>`]]), 'rules')}` : ''}
       <h3>Before you write or call</h3><ul>${cfg.outreach.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
   }

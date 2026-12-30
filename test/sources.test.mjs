@@ -252,12 +252,21 @@ describe('operations', { concurrency: 4 }, () => {
     const back = files(join(ws, '.cache')).map((f) => f.slice(ws.length + 1).replace(/\\/g, '/')).sort();
     assert.deepEqual(back, ['.cache/abc-days.json', '.cache/health.json', ...KEYS.map((k) => `.cache/last-good/${k}.json`), '.cache/parcels.json'].sort());
   });
-  test('the scheduled job: newest code, saved history pushed safely, a page floor, no date passed by hand', async () => {
+  test('the job: started by hand only, one fixed end date, newest code, saved history pushed safely, a page floor', async () => {
     const y = readFileSync(join(ROOT, '.github/workflows/refresh.yml'), 'utf8'), sh = readFileSync(join(ROOT, 'scripts/publish.sh'), 'utf8');
     for (const re of [/ref: main/, /checkout@v5/, /setup-node@v5/, /bash scripts\/publish\.sh/, /VERIFY_MIN: '\d{3,}'/, /--min "\$VERIFY_MIN"/, /group: refresh/]) assert.match(y, re);
     assert.ok(!/--as-of|pages\/builds/.test(y));
-    const { CLIENT } = await import('../scripts/source-info.mjs'); assert.match(y, /cron: '17 14 \* \* \*'/); assert.match(y, /cron: '17 2 \* \* \*'/); assert.equal(CLIENT.schedule, 'Twice a day, at 6:17 am and 6:17 pm Pacific (7:17 in summer).'); assert.equal((y.match(/- cron:/g) || []).length, 2); assert.ok(!sh.includes('\r'), 'publish.sh keeps LF'); assert.match(readFileSync(join(ROOT, '.gitattributes'), 'utf8'), /\*\.sh text eol=lf/);
+    const { CLIENT } = await import('../scripts/source-info.mjs'); assert.ok(!/cron:|schedule:/.test(y), 'nothing refreshes the page on its own'); assert.match(y, /workflow_dispatch:/); assert.equal(CLIENT.schedule, undefined);
+    const end = /collect\.mjs --fixed (\d{4}-\d\d-\d\d)/; assert.equal(end.exec(y)[1], end.exec(readFileSync(join(ROOT, 'package.json'), 'utf8'))[1], 'the job and npm run collect use the same end date'); assert.ok(!sh.includes('\r'), 'publish.sh keeps LF'); assert.match(readFileSync(join(ROOT, '.gitattributes'), 'utf8'), /\*\.sh text eol=lf/);
     const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')); for (const s of Object.values(pkg.scripts)) for (const f of s.match(/scripts\/[\w-]+\.mjs/g) || []) assert.ok(existsSync(join(ROOT, f)), `${f} is named in package.json and missing`); assert.ok(!/[<>]/.test(pkg.description));
+  });
+  test('a fixed data set: its own dates, no permit from an earlier month, no scan status, and a re-score keeps it', async () => {
+    const ws = workspace(), m = await mock(), day = NOW.slice(0, 10); await scan(ws, m, { args: ['--fixed', day] }); await m.close(); const one = json(ws, 'data/leads.json');
+    const sold = one.leads.filter((l) => l.f.group === 'sold').map((l) => l.date).sort();
+    assert.deepEqual(one.meta.fixed, { from: '2026-11-16', to: day, soldFrom: '2026-10-17', soldTo: sold[sold.length - 1] }); assert.equal(one.meta.health, null);
+    assert.ok(one.leads.every((l) => l.f.group === 'sold' || l.date >= one.meta.fixed.from || (l.f.dateKind === 'month' && l.date.slice(0, 7) === day.slice(0, 7))), 'nothing but a sale is older than the period');
+    const win = (k) => one.sources.find((s) => s.key === k).window; assert.equal(win('beverly_hills'), 'Month of issue only: December'); assert.equal(win('la_permits'), 'Nov 16 to Dec 16'); assert.ok(!one.meta.dropped.some((d) => /It returns/.test(d.text)));
+    await run(ws, 'collect.mjs', ['--rescore']); const two = json(ws, 'data/leads.json'); assert.deepEqual(two.meta.fixed, one.meta.fixed); assert.deepEqual(two.leads, one.leads);
   });
   test('scan rows: written by scheduled scans only, and none on a re-score', async () => {
     const ws = workspace(), m = await mock(); await scan(ws, m, { only: ['placentia'] });

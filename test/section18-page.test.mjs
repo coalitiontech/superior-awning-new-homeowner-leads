@@ -57,3 +57,11 @@ test('every permit label the rules can write reads as part of a sentence', () =>
     assert.doesNotMatch(s, /undefined|null/);
   }
 });
+
+test('a fixed data set shows dates, and never how many days ago', () => {
+  const M = { name: 'Example', asOf: '2026-12-16', days: 30, fixed: { from: '2026-11-16', to: '2026-12-16', soldFrom: '2026-10-18', soldTo: '2026-11-12' } };
+  const sold = lead({ group: 'sold', saleDate: '2026-11-01', dateKind: 'sale', permits: [] }), cfg = box.window.LEAD_CONFIG({ meta: M, services: SERVICES, sources: [], contractors: [], leads: [] }, fmt);
+  assert.match(PAGE.whyNow(sold), /45 days ago/); assert.doesNotMatch(cfg.whyNow(sold), /\bago\b/);
+  assert.equal(cfg.GROUP.sold.label, 'Sold Oct 18 to Nov 12'); assert.match(cfg.GROUP.owner_project.sub, /from Nov 16 to Dec 16$/);
+  assert.deepEqual([...cfg.help.chips(lead({ group: 'owner_project', saleDate: '2026-07-08' }))], ['New owner, sold July']);
+});
